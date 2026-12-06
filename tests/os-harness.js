@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const indexPath = join(__dirname, '..', 'index.html');
+export const indexHtmlPath = indexPath;
 const coverageDir = join(__dirname, '..', '.coverage-temp');
 const coveragePath = join(coverageDir, 'index.html');
 
