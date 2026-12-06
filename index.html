@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="./design/openshop-social-preview.png">
 <meta name="twitter:image:alt" content="OpenShop editing a layered poster in the browser">
 <meta name="theme-color" content="#0a0c10" id="theme-color-meta">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-AI1RkMtQdXpsyI97xMvbcaXhxaPFGso1GTonDhNDAs8=' 'sha256-jGUjHWw5ehC7LBtTu2+ZUCif54TBTDAAstV//2GzOLQ=' 'wasm-unsafe-eval' blob:; require-trusted-types-for 'script'; trusted-types openshop-loader; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co blob:; worker-src 'self' blob:; frame-src 'self' blob:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-AI1RkMtQdXpsyI97xMvbcaXhxaPFGso1GTonDhNDAs8=' 'sha256-6WdsuQbzEMgPSfTOrxJBK7nr1pD3wQqBLtNowxGano8=' 'wasm-unsafe-eval' blob:; require-trusted-types-for 'script'; trusted-types openshop-loader; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co blob:; worker-src 'self' blob:; frame-src 'self' blob:;">
 <title>OpenShop v0.31.0 | Browser Image Editor</title>
 <script>
 // OpenShop-specific Fabric configuration. The editor uses Fabric 7's native
@@ -16091,7 +16091,7 @@ self.onmessage = function(event) {
         if(this.state.isPanning&&this.state.panStart) {
             const dx=opt.e.clientX-this.state.panStart.x, dy=opt.e.clientY-this.state.panStart.y;
             const vpt=this.canvas.viewportTransform.slice(); vpt[4]+=dx; vpt[5]+=dy;
-            this.canvas.setViewportTransform(vpt); this.state.panStart={x:opt.e.clientX,y:opt.e.clientY}; this.drawGrid(); this.drawRulers(); return;
+            this.canvas.setViewportTransform(vpt); this.state.panStart={x:opt.e.clientX,y:opt.e.clientY}; this.drawGrid(); this.drawRulers(); this.canvas?.requestRenderAll?.(); return;
         }
         if (this.state.tool === 'lasso-magnetic' && this._magneticLassoActive) this._magneticLassoMove(ptr, opt.e);
         if (this.state.tool === 'quick-selection' && this._quickSelectionActive && (opt.e.buttons & 1)) this._quickSelectionStroke(ptr);
@@ -19665,6 +19665,10 @@ self.onmessage = function(event) {
         this.drawRulers();
         this._drawPixelGrid?.();
         this._updateMinimapViewport?.();
+        // Fabric only auto-renders after zoomToPoint when renderOnAddRemove is
+        // true; this canvas is created with it false (PSD import batching),
+        // so request the repaint explicitly or the zoom never shows.
+        this.canvas?.requestRenderAll?.();
         return next;
     },
     _renderZoomReadout(value = this.zoom) {
@@ -19691,13 +19695,13 @@ self.onmessage = function(event) {
         this.canvas.setViewportTransform([1,0,0,1,0,0]); this.canvas.zoomToPoint({x:0,y:0},this.zoom);
         const vpt=this.canvas.viewportTransform;
         vpt[4]=(a.clientWidth-this.canvasW*this.zoom)/2; vpt[5]=(a.clientHeight-this.canvasH*this.zoom)/2;
-        this.canvas.setViewportTransform(vpt); this._applyZoomRendering(); this._renderZoomReadout(); this._syncSessionWorkspace(); this.drawGrid(); this.drawRulers();
+        this.canvas.setViewportTransform(vpt); this._applyZoomRendering(); this._renderZoomReadout(); this._syncSessionWorkspace(); this.drawGrid(); this.drawRulers(); this.canvas?.requestRenderAll?.();
     },
     zoomReset() {
         this.zoom=1; const a=document.getElementById('canvas-area');
         this.canvas.setViewportTransform([1,0,0,1,0,0]); this.canvas.zoomToPoint({x:0,y:0},1);
         const vpt=this.canvas.viewportTransform; vpt[4]=(a.clientWidth-this.canvasW)/2; vpt[5]=(a.clientHeight-this.canvasH)/2;
-        this.canvas.setViewportTransform(vpt); this._applyZoomRendering(); this._renderZoomReadout(1); this._syncSessionWorkspace(); this.drawGrid(); this.drawRulers();
+        this.canvas.setViewportTransform(vpt); this._applyZoomRendering(); this._renderZoomReadout(1); this._syncSessionWorkspace(); this.drawGrid(); this.drawRulers(); this.canvas?.requestRenderAll?.();
     },
     resizeCanvas() { const a=document.getElementById('canvas-area'); this.canvas.setDimensions({ width:a.clientWidth, height:a.clientHeight }); this._applyZoomRendering(); this.canvas.renderAll(); },
     zoomActual() { this.zoomReset(); },
