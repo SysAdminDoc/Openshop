@@ -4,6 +4,9 @@ All notable changes to Openshop will be documented in this file.
 
 ## [Unreleased]
 
+- Tool names in the left toolbar's fly-out menus stay on one line again. They were getting squeezed into a narrow column. Thanks to [kaileyventures](https://github.com/kaileyventures) for the fix ([#12](https://github.com/SysAdminDoc/Openshop/pull/12)).
+- The canvas repaints after you zoom or pan, so Ctrl+wheel zoom shows right away. Thanks to [kaileyventures](https://github.com/kaileyventures) for this one too ([#14](https://github.com/SysAdminDoc/Openshop/pull/14)).
+
 ## [v0.31.0] - 2026-09-05
 
 ### Added
