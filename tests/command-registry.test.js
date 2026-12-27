@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadOpenShop, mountEditorDom } from './os-harness.js';
+import { indexHtmlPath, loadOpenShop, mountEditorDom } from './os-harness.js';
 
 describe('OpenShop typed command and tool registry', () => {
   beforeEach(() => {
@@ -196,5 +197,30 @@ describe('OpenShop typed command and tool registry', () => {
     expect(byState('perspective-crop').optionsSchema).toMatchObject({ context:'crop', groupId:'opt-crop' });
     expect(byState('rounded-rect').optionsSchema).toMatchObject({ context:'shape', groupId:'opt-shape' });
     expect(OS.getCommandState('tool.move', { documentOpen:true }).optionsSchema).toMatchObject({ context:'select' });
+  });
+
+  it('keeps audit flyout labels on one line after the flyout is portalled to #flyout-host', () => {
+    const OS = loadOpenShop();
+    OS.setTool = vi.fn();
+    // The unit harness mounts a synthetic DOM without the shipped stylesheet,
+    // so inject it: the bug is that the audit flyout rules only matched inside
+    // #toolbar, while initToolGroups portals every flyout to #flyout-host.
+    const indexHtml = readFileSync(indexHtmlPath, 'utf8');
+    const style = document.createElement('style');
+    style.textContent = indexHtml.slice(indexHtml.indexOf('<style>') + '<style>'.length, indexHtml.indexOf('</style>'));
+    document.head.appendChild(style);
+    OS._buildToolboxFromRegistry();
+    const host = document.createElement('div');
+    host.id = 'flyout-host';
+    document.body.appendChild(host);
+    const blurGroup = document.querySelector('.audit-tool-group[data-family="Blur"]');
+    const flyout = blurGroup.querySelector('.audit-tool-flyout');
+    host.appendChild(flyout);
+    const smudge = flyout.querySelector('.tool-btn[data-tool="smudge"]');
+    const name = smudge.querySelector('.tool-name');
+
+    expect(getComputedStyle(flyout).minWidth).toBe('232px');
+    expect(getComputedStyle(smudge).width).toBe('220px');
+    expect(getComputedStyle(name).whiteSpace).toBe('nowrap');
   });
 });
